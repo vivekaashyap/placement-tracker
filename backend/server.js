@@ -6,10 +6,17 @@ const authRoutes = require("./routes/authRoutes");
 const companyRoutes = require("./routes/companyRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const { rateLimit } = require("express-rate-limit");
+const cors = require("cors");
 
 const studentRoutes = require("./routes/studentRoutes");
 
 const app = express();
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
