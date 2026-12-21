@@ -13,6 +13,7 @@ A MERN stack application for managing college placement opportunities and studen
 
 ### Admin
 - Add, edit and delete companies
+
 - View student applications
 - Update application status
 
