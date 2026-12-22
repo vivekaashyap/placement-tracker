@@ -8,8 +8,10 @@ const applicationRoutes = require("./routes/applicationRoutes");
 const { rateLimit } = require("express-rate-limit");
 const cors = require("cors");
 
-const studentRoutes = require("./routes/studentRoutes");
 
+const studentRoutes = require("./routes/studentRoutes");
+const matcherRoutes = require("./routes/matcherRoutes");
+const interviewCoachRoutes = require("./routes/interviewCoachRoutes");
 const app = express();
 
 app.use(
@@ -19,11 +21,11 @@ app.use(
 );
 
 const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 30,
-    message: {
-        message: "Too many requests. Try again later."
-    }
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  message: {
+    message: "Too many requests. Try again later.",
+  },
 });
 
 app.use(express.json());
@@ -35,6 +37,10 @@ app.use("/api/students", studentRoutes);
 app.use("/api/companies", companyRoutes);
 
 app.use("/api/applications", applicationRoutes);
+
+app.use("/api/resume", matcherRoutes);
+
+app.use("/api/interview-coach", interviewCoachRoutes);
 
 const PORT = process.env.PORT || 5000;
 
