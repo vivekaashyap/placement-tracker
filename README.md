@@ -1,99 +1,113 @@
 # Placement Tracker
 
-A MERN stack application for managing college placement opportunities and student applications.
+A MERN application for managing college placement opportunities and student applications. Students can browse openings and track applications. Administrators can manage companies and update application statuses.
 
 ## Features
 
-### Student
-- Registration and login
-- Browse company opportunities
-- Apply for jobs
-- Track application status
-- Withdraw applications
+- Student registration and login with JWT authentication
+- Company listings, applications, status tracking, and withdrawal
+- Admin-only company management and application status updates
+- Duplicate application prevention and application deadline checks
+- Authentication rate limiting and password hashing with bcryptjs
+- Local Ollama-backed resume skill matching and interview question generation through protected API endpoints
 
-### Admin
-- Add, edit and delete companies
+The resume matcher has a React component in frontend/src/ResumeMatcher.jsx. It is not currently linked from the dashboard. The interview coach is available as an API endpoint.
 
-- View student applications
-- Update application status
+## Stack
 
-## Tech Stack
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, Vite, CSS |
+| Backend | Node.js, Express |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Local AI | Ollama, qwen3:1.7b |
 
-- Frontend: React, Vite, CSS
-- Backend: Node.js, Express.js
-- Database: MongoDB, Mongoose
-- Authentication: JWT, bcryptjs
-- Security: Role-based authorization, rate limiting
+## Local setup
 
-## Project Structure
+Requirements include Node.js compatible with the installed Vite version, npm, and a MongoDB database. Ollama is required for the AI endpoints.
 
-```text
-placement-tracker/
-├── backend/
-│   ├── models/
-│   ├── routes/
-│   ├── middleware/
-│   └── server.js
-├── frontend/
-│   └── src/
-└── README.md
-```
+1. From the repository root, install backend dependencies.
 
-## Local Setup
-
-### Backend
-
-```bash
+~~~sh
 cd backend
-npm install
-```
+npm ci
+~~~
 
-Create a `.env` file inside `backend`:
+2. Create backend/.env with your own values. Keep this file private.
 
-```env
+~~~env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_random_secret
-```
+JWT_SECRET=your_long_random_secret
+~~~
 
-Start the backend:
+3. Start the API from backend/.
 
-```bash
+~~~sh
 node server.js
-```
+~~~
 
-### Frontend
+4. In a second terminal, start the frontend from the repository root.
 
-Open another terminal from the project root.
-
-```bash
+~~~sh
 cd frontend
-npm install
+npm ci
 npm run dev
-```
+~~~
 
-Open the URL displayed by Vite.
+Open the Vite URL shown in the terminal. The current frontend expects the API at http://localhost:5000 and the API allows the frontend origin http://localhost:5173.
 
-## API Endpoints
+## Optional local AI setup
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | /api/auth/register | Register |
-| POST | /api/auth/login | Login |
-| GET | /api/companies | List companies |
-| POST | /api/companies | Add company |
-| PUT | /api/companies/:id | Update company |
-| DELETE | /api/companies/:id | Delete company |
-| POST | /api/applications | Apply |
-| GET | /api/applications/my | My applications |
-| GET | /api/applications | Admin application list |
-| PATCH | /api/applications/:id/status | Update status |
-| DELETE | /api/applications/:id | Withdraw |
+Install Ollama, start its local service, and pull the model.
 
-## Security
+~~~sh
+ollama pull qwen3:1.7b
+~~~
 
-- Password hashing with bcryptjs
-- JWT authentication
-- Admin role authorization
-- Duplicate application prevention
-- Authentication rate limiting
+The backend calls http://localhost:11434/api/chat. AI requests may take several minutes on slower hardware. Use skill-related text and obtain consent for resume matching. The code checks for basic email and phone patterns, but this does not guarantee removal of all personal data.
+
+## API overview
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| POST | /api/auth/register | Public |
+| POST | /api/auth/login | Public |
+| GET | /api/companies | Authenticated |
+| POST | /api/companies | Admin |
+| PUT / DELETE | /api/companies/:id | Admin |
+| POST | /api/applications | Student |
+| GET | /api/applications/my | Authenticated |
+| GET | /api/applications | Admin |
+| PATCH | /api/applications/:id/status | Admin |
+| DELETE | /api/applications/:id | Application owner |
+| POST | /api/resume/match | Student |
+| POST | /api/interview-coach/questions | Student |
+
+Protected routes expect a bearer token in the Authorization header. Resume matching expects resumeText, jobDescription, and consent: true. Interview question generation expects jobRole and a skillGaps array.
+
+## Project structure
+
+~~~text
+backend/
+  models/       MongoDB schemas
+  routes/       REST endpoints
+  middleware/   Authentication and authorization
+  services/     Skill extraction, matching, and question generation
+  utils/        Match scoring
+  server.js     API entry point
+frontend/
+  src/          React screens and styles
+~~~
+
+## Current limitations
+
+- AI services depend on a locally running Ollama instance.
+- Admin accounts require an authorized role in the database. Public registration creates student accounts.
+- API URLs and the allowed frontend origin are currently hard-coded for local development.
+- Automated backend tests are not yet configured.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
