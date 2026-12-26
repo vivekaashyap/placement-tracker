@@ -35,6 +35,8 @@ router.post("/questions", protect, async(req, res) => {
 
         return res.status(200).json({ questions });
     } catch (error) {
+        console.error("Interview Coach error:", error.message);
+
         return res.status(503).json({
             message: "Question generation failed. Please try again."
         });

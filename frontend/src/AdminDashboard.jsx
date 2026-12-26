@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import CompanyManager from "./CompanyManager";
+import RoundManager from "./RoundManager";
+import AnalyticsDashboard from "./AnalyticsDashboard";
 
 function AdminDashboard({ onBack }) {
     const [applications, setApplications] = useState([]);
     const [message, setMessage] = useState("Loading...");
     const [refreshKey, setRefreshKey] = useState(0);
+    const [showAnalytics, setShowAnalytics] = useState(false);
 
     const [company, setCompany] = useState({
         name: "",
@@ -33,8 +36,11 @@ function AdminDashboard({ onBack }) {
                 }
 
                 const data = await response.json();
+
                 setApplications(data);
-                setMessage(data.length === 0 ? "No applications yet" : "");
+                setMessage(
+                    data.length === 0 ? "No applications yet" : ""
+                );
 
             } catch (error) {
                 setMessage("Backend connection failed");
@@ -67,7 +73,9 @@ function AdminDashboard({ onBack }) {
 
             setApplications(prev =>
                 prev.map(app =>
-                    app._id === id ? { ...app, status } : app
+                    app._id === id
+                        ? { ...app, status }
+                        : app
                 )
             );
 
@@ -105,8 +113,6 @@ function AdminDashboard({ onBack }) {
             }
 
             setMessage("Company added successfully");
-
-            // Company list refresh karega
             setRefreshKey(prev => prev + 1);
 
             setCompany({
@@ -121,9 +127,29 @@ function AdminDashboard({ onBack }) {
         }
     };
 
+    const handleRoundUpdated = (updatedApp) => {
+        setApplications(prev =>
+            prev.map(app =>
+                app._id === updatedApp._id
+                    ? { ...app, rounds: updatedApp.rounds }
+                    : app
+            )
+        );
+    };
+    if (showAnalytics) {
+        return (
+            <AnalyticsDashboard
+                onBack={() => setShowAnalytics(false)}
+            />
+        );
+    }
+
     return (
         <div className="dashboard-page">
             <h1>Admin Dashboard</h1>
+            <button onClick={() => setShowAnalytics(true)}>
+    View Analytics
+</button>
 
             <button onClick={onBack}>
                 Back to Dashboard
@@ -131,12 +157,18 @@ function AdminDashboard({ onBack }) {
 
             <h2>Add Company</h2>
 
-            <form className="company-form" onSubmit={handleAddCompany}>
+            <form
+                className="company-form"
+                onSubmit={handleAddCompany}
+            >
                 <input
                     placeholder="Company Name"
                     value={company.name}
                     onChange={e =>
-                        setCompany({ ...company, name: e.target.value })
+                        setCompany({
+                            ...company,
+                            name: e.target.value
+                        })
                     }
                     required
                 />
@@ -145,7 +177,10 @@ function AdminDashboard({ onBack }) {
                     placeholder="Job Role"
                     value={company.jobRole}
                     onChange={e =>
-                        setCompany({ ...company, jobRole: e.target.value })
+                        setCompany({
+                            ...company,
+                            jobRole: e.target.value
+                        })
                     }
                     required
                 />
@@ -157,7 +192,10 @@ function AdminDashboard({ onBack }) {
                     step="0.1"
                     value={company.package}
                     onChange={e =>
-                        setCompany({ ...company, package: e.target.value })
+                        setCompany({
+                            ...company,
+                            package: e.target.value
+                        })
                     }
                     required
                 />
@@ -166,31 +204,48 @@ function AdminDashboard({ onBack }) {
                     type="date"
                     value={company.deadline}
                     onChange={e =>
-                        setCompany({ ...company, deadline: e.target.value })
+                        setCompany({
+                            ...company,
+                            deadline: e.target.value
+                        })
                     }
                     required
                 />
 
-                <button type="submit">Add Company</button>
+                <button type="submit">
+                    Add Company
+                </button>
             </form>
 
-            {/* Edit aur Delete Companies */}
             <CompanyManager refreshKey={refreshKey} />
 
             <h2>All Applications</h2>
+
             <p>{message}</p>
 
             <div className="company-list">
                 {applications.map(app => (
-                    <div className="company-card" key={app._id}>
-                        <h3>{app.company?.name || "Company unavailable"}</h3>
-                        <p>Student: {app.user?.email || "Unavailable"}</p>
+                    <div
+                        className="company-card"
+                        key={app._id}
+                    >
+                        <h3>
+                            {app.company?.name || "Company unavailable"}
+                        </h3>
+
+                        <p>
+                            Student: {app.user?.email || "Unavailable"}
+                        </p>
+
                         <p>Status: {app.status}</p>
 
                         <select
                             value={app.status}
                             onChange={e =>
-                                handleStatusUpdate(app._id, e.target.value)
+                                handleStatusUpdate(
+                                    app._id,
+                                    e.target.value
+                                )
                             }
                         >
                             <option value="Applied">Applied</option>
@@ -198,6 +253,12 @@ function AdminDashboard({ onBack }) {
                             <option value="Selected">Selected</option>
                             <option value="Rejected">Rejected</option>
                         </select>
+
+                        {/* Interview Round Manager */}
+                        <RoundManager
+                            application={app}
+                            onUpdated={handleRoundUpdated}
+                        />
                     </div>
                 ))}
             </div>

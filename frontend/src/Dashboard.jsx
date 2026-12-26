@@ -1,26 +1,28 @@
 import { useEffect, useState } from "react";
 import MyApplications from "./MyApplications";
 import AdminDashboard from "./AdminDashboard";
+import ResumeMatcher from "./ResumeMatcher";
+import InterviewCoach from "./InterviewCoach";
+import PreparationPlan from "./PreparationPlan";
 
 function Dashboard({ onLogout }) {
   const [companies, setCompanies] = useState([]);
-    const [message, setMessage] = useState("Loading...");
-    const [showApplications, setShowApplications] = useState(false);
-    const [showAdmin, setShowAdmin] = useState(false);
+  const [message, setMessage] = useState("Loading...");
+  const [showApplications, setShowApplications] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [showMatcher, setShowMatcher] = useState(false);
+  const [showInterviewCoach, setShowInterviewCoach] = useState(false);
+  const [showPreparationPlan, setShowPreparationPlan] = useState(false);
+  let isAdmin = false;
 
-let isAdmin = false;
-
-try {
+  try {
     const token = sessionStorage.getItem("token");
-    const payload = token.split(".")[1]
-        .replace(/-/g, "+")
-        .replace(/_/g, "/");
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
 
     isAdmin = JSON.parse(atob(payload)).role === "admin";
-} catch (error) {
+  } catch (error) {
     isAdmin = false;
-}
-  
+  }
 
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -78,31 +80,50 @@ try {
     } catch (error) {
       setMessage("Backend connection failed");
     }
-    };
-    if (showApplications) {
-        return (
-            <MyApplications onBack={() => setShowApplications(false)} />
-        );
-    }
+  };
+  if (showApplications) {
+    return <MyApplications onBack={() => setShowApplications(false)} />;
+  }
 
-    if (showAdmin) {
-        return <AdminDashboard onBack={() => setShowAdmin(false)} />;
-    }
+  if (showAdmin) {
+    return <AdminDashboard onBack={() => setShowAdmin(false)} />;
+  }
+  if (showMatcher) {
+    return <ResumeMatcher onBack={() => setShowMatcher(false)} />;
+  }
+
+  if (showInterviewCoach) {
+    return <InterviewCoach onBack={() => setShowInterviewCoach(false)} />;
+  }
+  if (showPreparationPlan) {
+    return (
+        <PreparationPlan
+            onBack={() => setShowPreparationPlan(false)}
+        />
+    );
+}
 
   return (
     <div className="dashboard-page">
       <h1>Placement Dashboard</h1>
+      <button onClick={() => setShowInterviewCoach(true)}>
+        AI Interview Coach
+      </button>
 
-          <button onClick={onLogout}>Logout</button>
-          {isAdmin && (
-    <button onClick={() => setShowAdmin(true)}>
-        Admin Dashboard
+      <button onClick={onLogout}>Logout</button>
+      {isAdmin && (
+        <button onClick={() => setShowAdmin(true)}>Admin Dashboard</button>
+      )}
+
+      <button onClick={() => setShowApplications(true)}>My Applications</button>
+      {!isAdmin && (
+        <button onClick={() => setShowMatcher(true)}>AI Resume Matcher</button>
+      )}
+      {!isAdmin && (
+    <button onClick={() => setShowPreparationPlan(true)}>
+        AI Preparation Plan
     </button>
-          )}
-
-          <button onClick={() => setShowApplications(true)}>
-    My Applications
-</button>
+)}
 
       <h2>Available Companies</h2>
 
